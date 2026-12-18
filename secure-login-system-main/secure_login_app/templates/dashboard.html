@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="card wide">
+  <h2>Welcome, {{ user['username'] }}!</h2>
+  <p>You are logged in. Your session ends after 15 minutes without activity, or when you log out.</p>
+
+  <h3>Two-factor authentication (2FA)</h3>
+  {% if user['totp_enabled'] %}
+    <p class="ok">2FA is <b>ON</b>.</p>
+    <form method="post" action="{{ url_for('disable_2fa') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Enter your password to turn it off
+        <input type="password" name="password" required maxlength="200"></label>
+      <button type="submit" class="danger">Disable 2FA</button>
+    </form>
+  {% else %}
+    <p>2FA is <b>OFF</b>. Turn it on for better protection.</p>
+    <a class="button" href="{{ url_for('setup_2fa') }}">Enable 2FA</a>
+  {% endif %}
+
+  <h3>Recent activity</h3>
+  <table>
+    <tr><th>Event</th><th>IP</th><th>Time</th></tr>
+    {% for e in events %}
+    <tr><td>{{ e['event'] }}</td><td>{{ e['ip'] }}</td><td>{{ e['created_at'] }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
